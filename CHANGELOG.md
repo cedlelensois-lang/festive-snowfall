@@ -3,9 +3,16 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: [SemVer](https://semver.org/).
 
-## [Unreleased]
+## [2.1.2] – 2026-12-09
+
+### Security
+- Updater: the package URL must now exactly match `https://github.com/<repo>/releases/download/<tag>/festive-snowfall.zip` for the release being installed (rejects `../`, encoded characters, query strings, other tags, other hosts).
+- Updater: the cache-clearing "Check for updates" request now requires a valid `upgrade-core` nonce.
+- CI/release workflows: third-party actions pinned to full commit SHAs, `persist-credentials: false`, write permission limited to the release job, Dependabot for GitHub Actions. setup-php 2.40.0 includes the fix for CVE-2026-46420.
+- Release workflow publishes a SHA-256 checksum next to the ZIP.
 
 ### Changed
+- Admin script no longer uses `jQuery.trim()` (removed in jQuery 4); CI fails if a removed jQuery API is reintroduced.
 - Author is now Cédric Malvache (with author link to the GitHub profile).
 
 ## [2.1.1] – 2026-11-22

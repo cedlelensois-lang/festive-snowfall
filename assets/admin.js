@@ -21,19 +21,24 @@
 
 	/* ---------- Helpers ---------- */
 
+	// Native trim: jQuery.trim() is deprecated and removed in jQuery 4.
+	function trim(value) {
+		return value == null ? '' : String(value).trim();
+	}
+
 	function fields($card, key) {
 		return $card.find('[data-fesn="' + key + '"]');
 	}
 
 	function readSchedule($card) {
 		return {
-			label: $.trim(fields($card, 'label').val() || ''),
+			label: trim(fields($card, 'label').val()),
 			start: fields($card, 'start_date').val(),
 			end: fields($card, 'end_date').val(),
 			repeat: fields($card, 'repeat').is(':checked'),
 			snow: fields($card, 'snow_enabled').is(':checked') ? {
 				types: fields($card, 'flake_types').filter(':checked').map(function () { return this.value; }).get(),
-				colors: fields($card, 'colors').map(function () { return $.trim(this.value); }).get().filter(Boolean),
+				colors: fields($card, 'colors').map(function () { return trim(this.value); }).get().filter(Boolean),
 				count: fields($card, 'count').val(),
 				size_min: fields($card, 'size_min').val(),
 				size_max: fields($card, 'size_max').val(),
@@ -136,7 +141,7 @@
 		counter += 1;
 		var index = 'n' + Date.now().toString(36) + counter;
 		var html = tpl.innerHTML.replace(/__i__/g, index);
-		return $($.parseHTML($.trim(html)));
+		return $($.parseHTML(trim(html)));
 	}
 
 	/** Copies values from one card to another (cards share the same template). */
@@ -161,7 +166,7 @@
 		if ($source) {
 			copyValues($source, $card);
 			fields($card, 'test').prop('checked', false);
-			var label = $.trim(fields($source, 'label').val() || '');
+			var label = trim(fields($source, 'label').val());
 			fields($card, 'label').val(label ? (L.copyOf || 'Copy of %s').replace('%s', label) : '');
 		}
 		if ($after) {

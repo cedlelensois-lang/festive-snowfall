@@ -98,15 +98,17 @@ final class Festive_Snowfall_Updater {
 			return null;
 		}
 
-		// Only accept the packaged asset from this repository's own releases.
-		$prefix  = 'https://github.com/' . self::repo() . '/releases/download/';
-		$package = '';
+		// Only accept the packaged asset of this very release, in this repository.
+		// The exact URL is rebuilt and compared, so no "../", encoded characters,
+		// query string or other host can slip through.
+		$expected = 'https://github.com/' . self::repo() . '/releases/download/' . rawurlencode( $data['tag_name'] ) . '/' . self::ASSET;
+		$package  = '';
 		foreach ( isset( $data['assets'] ) && is_array( $data['assets'] ) ? $data['assets'] : array() as $asset ) {
 			if ( is_array( $asset ) && isset( $asset['name'], $asset['browser_download_url'] )
 				&& self::ASSET === $asset['name']
 				&& is_string( $asset['browser_download_url'] )
-				&& 0 === strpos( $asset['browser_download_url'], $prefix ) ) {
-				$package = $asset['browser_download_url'];
+				&& strtolower( $asset['browser_download_url'] ) === strtolower( $expected ) ) {
+				$package = $expected;
 				break;
 			}
 		}
@@ -274,8 +276,11 @@ final class Festive_Snowfall_Updater {
 	 * "Check again" on Dashboard > Updates also refreshes our cache.
 	 */
 	public static function on_force_check() {
-		// Core verifies the request itself; we only drop a cache, no data is changed.
-		if ( isset( $_GET['force-check'] ) && current_user_can( 'update_plugins' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( ! isset( $_GET['force-check'], $_GET['_wpnonce'] ) || ! current_user_can( 'update_plugins' ) ) {
+			return;
+		}
+		// Same nonce as core's "Check again" link, so a forged link cannot trigger API calls.
+		if ( wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'upgrade-core' ) ) {
 			delete_site_transient( self::CACHE );
 		}
 	}

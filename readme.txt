@@ -4,7 +4,7 @@ Tags: christmas, snow, snowflakes, holiday, banner
 Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.1.1
+Stable tag: 2.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,6 +65,11 @@ Use the `festive_snowfall_should_display` or `festive_snowfall_schedule` filters
 3. Settings page with schedules and live preview.
 
 == Changelog ==
+
+= 2.1.2 =
+* Security hardening of the updater: the package URL must exactly match this release's asset; "Check for updates" requires a valid nonce.
+* Compatibility: no jQuery API removed in jQuery 4 is used any more (WordPress 7.3 plans to ship jQuery 4).
+* Author: Cédric Malvache.
 
 = 2.1.1 =
 * New: automatic updates from GitHub releases, "Check for updates" link, release notes in "View details".

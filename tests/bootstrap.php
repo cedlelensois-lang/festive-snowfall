@@ -79,6 +79,8 @@ function wp_remote_retrieve_body( $r ) { return is_array( $r ) ? $r['body'] : ''
 function wp_kses_post( $h ) { return preg_replace( '#<(/?)(script|iframe)[^>]*>#i', '', $h ); }
 function wpautop( $t ) { return '<p>' . $t . '</p>'; }
 function wp_nonce_url( $u ) { return $u . '&_wpnonce=x'; }
+function wp_verify_nonce( $n, $a ) { return 'good' === $n && 'upgrade-core' === $a ? 1 : false; }
+function wp_unslash( $v ) { return is_string( $v ) ? stripslashes( $v ) : $v; }
 function trailingslashit( $s ) { return rtrim( $s, '/' ) . '/'; }
 function untrailingslashit( $s ) { return rtrim( $s, '/' ); }
 

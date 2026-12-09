@@ -42,6 +42,19 @@ check( null === $u::parse_release( $evil ), 'asset from another host rejected' )
 $evil['assets'] = array( array( 'name' => 'festive-snowfall.zip', 'browser_download_url' => 'https://github.com/attacker/festive-snowfall/releases/download/v9/festive-snowfall.zip' ) );
 check( null === $u::parse_release( $evil ), 'asset from another repository rejected' );
 check( null === $u::parse_release( 'garbage' ), 'garbage payload' );
+$bypass = array(
+	'path traversal'    => $base . '../../../../attacker/x/releases/download/v1/festive-snowfall.zip',
+	'encoded traversal' => 'https://github.com/cedlelensois-lang/festive-snowfall/releases/download/%2e%2e/%2e%2e/attacker/festive-snowfall.zip',
+	'query string'      => $base . 'festive-snowfall.zip?x=https://evil.example',
+	'other tag'         => 'https://github.com/cedlelensois-lang/festive-snowfall/releases/download/v9.9.9/festive-snowfall.zip',
+	'http'              => str_replace( 'https://', 'http://', $base ) . 'festive-snowfall.zip',
+	'userinfo'          => 'https://github.com@evil.example/cedlelensois-lang/festive-snowfall/releases/download/v2.2.0/festive-snowfall.zip',
+);
+foreach ( $bypass as $label => $url ) {
+	$evil           = $good;
+	$evil['assets'] = array( array( 'name' => 'festive-snowfall.zip', 'browser_download_url' => $url ) );
+	check( null === $u::parse_release( $evil ), 'rejected: ' . $label );
+}
 
 /* 2. Update check + caching */
 respond( $good );
@@ -83,7 +96,16 @@ check( false !== get_site_transient( 'festive_snowfall_release' ), 'cache kept f
 $u::after_upgrade( null, array( 'type' => 'plugin', 'plugins' => array( $file ) ) );
 check( false === get_site_transient( 'festive_snowfall_release' ), 'cache cleared after update' );
 
-/* 7. Row meta link */
+/* 7. Force check requires a valid nonce */
+foreach ( array( array( array( 'force-check' => '1' ), true ), array( array( 'force-check' => '1', '_wpnonce' => 'forged' ), true ), array( array( 'force-check' => '1', '_wpnonce' => 'good' ), false ) ) as $case ) {
+	set_site_transient( 'festive_snowfall_release', array( 'version' => '2.2.0' ), 10 );
+	$_GET = $case[0];
+	$u::on_force_check();
+	check( $case[1] === ( false !== get_site_transient( 'festive_snowfall_release' ) ), 'force check ' . json_encode( $case[0] ) );
+}
+$_GET = array();
+
+/* 8. Row meta link */
 $meta = $u::row_meta( array(), $file );
 check( 1 === count( $meta ) && false !== strpos( $meta[0], 'force-check=1' ), 'check for updates link' );
 
